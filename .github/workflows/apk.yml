@@ -1,0 +1,33 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.mc-chave
+          key: meucalebe-chave-v1
+      - name: Gerar e publicar o APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          s=$(find . -maxdepth 3 -name gerar-apk.sh -not -path './.git/*' | head -n 1)
+          if [ -z "$s" ]; then echo "Os arquivos do projeto ainda não foram enviados."; exit 0; fi
+          bash "$s"
