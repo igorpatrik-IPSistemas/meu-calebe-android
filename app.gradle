@@ -4,15 +4,18 @@ plugins {
 
 // Número da compilação do GitHub vira a versão do app (1.0.1, 1.0.2, ...)
 def numero = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-// Chave de assinatura: fica fora do código (o GitHub guarda no cache da compilação)
-def chave = file(System.getenv('MC_CHAVE') ?: "${rootDir}/chave/demo.keystore")
+// Chave de assinatura: fica fora do código (segredo MC_CHAVE do GitHub; a demonstração usa o cache)
+def chave = file(System.getenv('MC_CHAVE_ARQUIVO') ?: "${rootDir}/chave/demo.keystore")
+def senha = System.getenv('MC_CHAVE_SENHA') ?: 'meucalebe'
+// Com o arquivo endereco.txt, o app abre o sistema do servidor (PHP + MySQL); sem ele, a demonstração
+def site = System.getenv('MC_SITE') == '1'
 
 android {
     namespace 'app.meucalebe.demo'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'app.meucalebe.demo'
+        applicationId site ? 'app.meucalebe' : 'app.meucalebe.demo'
         minSdk 26
         targetSdk 34
         versionCode numero
@@ -20,18 +23,18 @@ android {
     }
 
     signingConfigs {
-        demo {
+        principal {
             storeFile chave
-            storePassword 'meucalebe'
+            storePassword senha
             keyAlias 'meucalebe'
-            keyPassword 'meucalebe'
+            keyPassword senha
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            if (chave.exists()) signingConfig signingConfigs.demo
+            if (chave.exists()) signingConfig signingConfigs.principal
         }
     }
 
@@ -43,5 +46,12 @@ android {
     lint {
         checkReleaseBuilds false
         abortOnError false
+    }
+}
+
+dependencies {
+    if (site) {
+        // Abre o sistema no Chrome em tela cheia (Trusted Web Activity): login com Google e Google Agenda funcionam
+        implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
     }
 }
