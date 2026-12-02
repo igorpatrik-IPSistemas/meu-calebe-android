@@ -1,4 +1,4 @@
-name: Gerar APK
+name: .github/workflows/apk.yml
 
 on:
   push:
