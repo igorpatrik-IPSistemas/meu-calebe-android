@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Número da compilação do GitHub vira a versão do app (1.0.1, 1.0.2, ...)
+def numero = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+// Chave de assinatura: fica fora do código (o GitHub guarda no cache da compilação)
+def chave = file(System.getenv('MC_CHAVE') ?: "${rootDir}/chave/demo.keystore")
+
+android {
+    namespace 'app.meucalebe.demo'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.meucalebe.demo'
+        minSdk 26
+        targetSdk 34
+        versionCode numero
+        versionName "1.0.${numero}"
+    }
+
+    signingConfigs {
+        demo {
+            storeFile chave
+            storePassword 'meucalebe'
+            keyAlias 'meucalebe'
+            keyPassword 'meucalebe'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (chave.exists()) signingConfig signingConfigs.demo
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
