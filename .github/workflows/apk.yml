@@ -1,4 +1,4 @@
-name: .github/workflows/apk.yml
+name: Gerar APK
 
 on:
   push:
@@ -27,7 +27,9 @@ jobs:
       - name: Gerar e publicar o APK
         env:
           GH_TOKEN: ${{ github.token }}
+          MC_CHAVE: ${{ secrets.MC_CHAVE }}
         run: |
           s=$(find . -maxdepth 3 -name gerar-apk.sh -not -path './.git/*' | head -n 1)
+
           if [ -z "$s" ]; then echo "Os arquivos do projeto ainda não foram enviados."; exit 0; fi
           bash "$s"
